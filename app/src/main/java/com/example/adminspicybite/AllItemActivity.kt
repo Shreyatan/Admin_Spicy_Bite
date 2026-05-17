@@ -13,6 +13,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import kotlin.concurrent.thread
 
 class AllItemActivity : AppCompatActivity() {
     private lateinit var databaseReference: DatabaseReference
@@ -24,12 +25,10 @@ class AllItemActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContentView(binding.root)
+        
         databaseReference = FirebaseDatabase.getInstance().reference
         retrieveMenuItem()
-
-
 
         binding.backButton.setOnClickListener {
             finish()
@@ -39,21 +38,26 @@ class AllItemActivity : AppCompatActivity() {
     private fun retrieveMenuItem() {
         database = FirebaseDatabase.getInstance()
         val foodRef: DatabaseReference = database.reference.child("menu")
-        //fetchdata from db
+        
         foodRef.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                //clear existing data before populating
-                menuItems.clear()
-
-                //loop for though each food item
-                for (foodSnapshot in snapshot.children) {
-                    val menuItem = foodSnapshot.getValue(AllMenu::class.java)
-                    menuItem?.let {
-                        menuItems.add(it)
-
+                // Run heavy processing in background thread
+                thread {
+                    val tempMenuItems = ArrayList<AllMenu>()
+                    for (foodSnapshot in snapshot.children) {
+                        val menuItem = foodSnapshot.getValue(AllMenu::class.java)
+                        menuItem?.let {
+                            tempMenuItems.add(it)
+                        }
+                    }
+                    
+                    // Update UI on main thread
+                    runOnUiThread {
+                        menuItems.clear()
+                        menuItems.addAll(tempMenuItems)
+                        setAdapter()
                     }
                 }
-                setAdapter()
             }
 
             override fun onCancelled(error: DatabaseError) {
@@ -63,20 +67,20 @@ class AllItemActivity : AppCompatActivity() {
     }
 
     private fun setAdapter() {
-
-        val adapter =
-            MenuItemAdapter(this@AllItemActivity, menuItems, databaseReference) { position ->
-                deleteMenuItems(position)
-            }
+        val adapter = MenuItemAdapter(this@AllItemActivity, menuItems, databaseReference) { position ->
+            deleteMenuItems(position)
+        }
         binding.MenuRecycler.layoutManager = LinearLayoutManager(this)
         binding.MenuRecycler.adapter = adapter
     }
 
     private fun deleteMenuItems(position: Int) {
+        if (position >= menuItems.size) return
+        
         val menuItemToDelete = menuItems[position]
-        val menuItemKey = menuItemToDelete.key
-        val foodMenuReferece: DatabaseReference =
-            databaseReference.child("menu").child(menuItemKey!!)
+        val menuItemKey = menuItemToDelete.key ?: return
+        
+        val foodMenuReferece: DatabaseReference = databaseReference.child("menu").child(menuItemKey)
         foodMenuReferece.removeValue().addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 menuItems.removeAt(position)
@@ -87,7 +91,3 @@ class AllItemActivity : AppCompatActivity() {
         }
     }
 }
-
-
-
-

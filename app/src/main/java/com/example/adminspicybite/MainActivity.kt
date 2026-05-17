@@ -2,10 +2,7 @@ package com.example.adminspicybite
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.example.adminspicybite.databinding.ActivityMainBinding
 import com.example.adminspicybite.model.OrderModel
 import com.google.firebase.auth.FirebaseAuth
@@ -21,45 +18,39 @@ class MainActivity : AppCompatActivity() {
     }
     private lateinit var database: FirebaseDatabase
     private lateinit var auth: FirebaseAuth
-    private lateinit var completedOrderReference: DatabaseReference
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+
+        // Initialize Firebase
         auth = FirebaseAuth.getInstance()
+        database = FirebaseDatabase.getInstance()
+
         binding.addMenu.setOnClickListener {
-            val intent = Intent(this, AddItemActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, AddItemActivity::class.java))
         }
-//        setContentView(binding.root)
         binding.allItemMenu.setOnClickListener {
-            val intent = Intent(this, AllItemActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, AllItemActivity::class.java))
         }
         binding.outfordeliverybuton.setOnClickListener {
-            val intent = Intent(this, OutForDeliveryActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, OutForDeliveryActivity::class.java))
         }
         binding.profile.setOnClickListener {
-            val intent = Intent(this, AdminProfileActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, AdminProfileActivity::class.java))
         }
         binding.createuser.setOnClickListener {
-            val intent = Intent(this, CreateUserActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, CreateUserActivity::class.java))
         }
         binding.pendingordertextView.setOnClickListener {
-            val intent = Intent(this, PendingOrderActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, PendingOrderActivity::class.java))
         }
         binding.logOutButton.setOnClickListener {
-
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Logout")
                 .setMessage("Are you sure you want to logout?")
                 .setPositiveButton("Yes") { _, _ ->
-
                     auth.signOut()
-
                     val intent = Intent(this, LoginActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
@@ -68,75 +59,53 @@ class MainActivity : AppCompatActivity() {
                 .setNegativeButton("Cancel", null)
                 .show()
         }
-        pendingOrders()
 
+        pendingOrders()
         completedOrder()
         wholeTimeEarning()
     }
 
     private fun wholeTimeEarning() {
-
-        FirebaseDatabase.getInstance().reference
-            .child("CompletedOrder")
+        database.reference.child("CompletedOrder")
             .addValueEventListener(object : ValueEventListener {
-
                 override fun onDataChange(snapshot: DataSnapshot) {
-
                     var total = 0
-
                     for (orderSnapshot in snapshot.children) {
-
                         val order = orderSnapshot.getValue(OrderModel::class.java)
-
                         val price = order?.totalPrice
                             ?.replace("₹", "")
                             ?.replace(",", "")
                             ?.trim()
                             ?.toIntOrNull() ?: 0
-
                         total += price
                     }
-
                     binding.wholeTime.text = "₹$total"
                 }
-
                 override fun onCancelled(error: DatabaseError) {}
             })
     }
+
     private fun completedOrder() {
-
         val completedOrderReference = database.reference.child("CompletedOrder")
-        var completedOrderItemCount = 0
-        completedOrderReference.addListenerForSingleValueEvent(object : ValueEventListener {
+        completedOrderReference.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                completedOrderItemCount = snapshot.childrenCount.toInt()
-                binding.completeOrders.text = completedOrderItemCount.toString()
+                val count = snapshot.childrenCount.toInt()
+                binding.completeOrders.text = count.toString()
             }
-
-            override fun onCancelled(error: DatabaseError) {
-                TODO("Not yet implemented")
-            }
-
+            override fun onCancelled(error: DatabaseError) {}
         })
-
-
     }
 
-
     private fun pendingOrders() {
-        database = FirebaseDatabase.getInstance()
         val pendingOrderReference = database.reference.child("Orders")
-
         pendingOrderReference
             .orderByChild("status")
             .equalTo("pending")
             .addValueEventListener(object : ValueEventListener {
-
                 override fun onDataChange(snapshot: DataSnapshot) {
                     val count = snapshot.childrenCount.toInt()
                     binding.pendingOrders.text = count.toString()
                 }
-
                 override fun onCancelled(error: DatabaseError) {}
             })
     }
