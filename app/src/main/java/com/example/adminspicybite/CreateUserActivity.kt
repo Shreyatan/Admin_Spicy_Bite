@@ -1,17 +1,22 @@
 package com.example.adminspicybite
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.util.Log
+import android.util.Patterns
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.adminspicybite.databinding.ActivityCreateUserBinding
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 
 class CreateUserActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityCreateUserBinding
-
-    private lateinit var auth: FirebaseAuth   // ✅ single instance
+    private lateinit var auth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,237 +25,154 @@ class CreateUserActivity : AppCompatActivity() {
 
         auth = FirebaseAuth.getInstance()
 
-        val adminUser = auth.currentUser   // ✅ admin ko save karo
-
         binding.backButton.setOnClickListener {
             finish()
         }
+
+        setupPasswordVisibilityToggle()
+        setupRealTimeValidation()
+
+        binding.createuserBtn.setOnClickListener {
+            validateAndCreateUser()
+        }
+    }
+
+    private fun setupPasswordVisibilityToggle() {
         var isPasswordVisible = false
-
         binding.eyeIcon.setOnClickListener {
-
             if (isPasswordVisible) {
-                binding.password.inputType =
-                    android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-
+                binding.password.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 binding.eyeIcon.setImageResource(R.drawable.eye_off)
                 isPasswordVisible = false
-
             } else {
-                binding.password.inputType =
-                    android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-
+                binding.password.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 binding.eyeIcon.setImageResource(R.drawable.eye)
                 isPasswordVisible = true
             }
-
             binding.password.typeface = resources.getFont(R.font.lato_regular)
             binding.password.setSelection(binding.password.text.length)
         }
+    }
 
-        binding.phone.addTextChangedListener(object : android.text.TextWatcher {
-
-            override fun beforeTextChanged(
-                s: CharSequence?,
-                start: Int,
-                count: Int,
-                after: Int
-            ) {
-            }
-
-            override fun onTextChanged(
-                s: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int
-            ) {
-
+    private fun setupRealTimeValidation() {
+        binding.phone.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val phone = s.toString()
-                val pattern = Regex("^[6-9][0-9]{9}$")
-
-                if (phone.isEmpty()) {
-                    binding.phone.error = null
-                } else if (phone.matches(pattern)) {
-                    binding.phone.error = null   // ✅ valid
+                if (phone.isNotEmpty() && !phone.matches(Regex("^[6-9][0-9]{9}$"))) {
+                    binding.phone.error = "Invalid phone number"
                 } else {
-                    binding.phone.error = "Invalid phone number ❌"
+                    binding.phone.error = null
                 }
             }
-
-            override fun afterTextChanged(s: android.text.Editable?) {}
+            override fun afterTextChanged(s: Editable?) {}
         })
-        binding.backButton.setOnClickListener {
-            finish()
-        }
-        binding.password.addTextChangedListener(object : android.text.TextWatcher {
 
-            override fun beforeTextChanged(
-                s: CharSequence?,
-                start: Int,
-                count: Int,
-                after: Int
-            ) {
-            }
-
-            override fun onTextChanged(
-                s: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int
-            ) {
-
+        binding.password.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val password = s.toString()
-
-                val pattern =
-                    Regex("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#\$%^&+=!]).{7,}$")
-
+                val pattern = Regex("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#\$%^&+=!]).{7,}$")
                 if (password.isEmpty()) {
                     binding.passwordStatus.text = ""
-
                 } else if (password.matches(pattern)) {
-                    // ✅ Strong
                     binding.passwordStatus.text = "Strong Password ✅"
-                    binding.passwordStatus.setTextColor(resources.getColor(android.R.color.holo_green_dark))
-
+                    binding.passwordStatus.setTextColor(getColor(android.R.color.holo_green_dark))
                 } else {
-                    // ❌ Weak
                     binding.passwordStatus.text = "Weak Password ❌"
-                    binding.passwordStatus.setTextColor(resources.getColor(android.R.color.holo_red_dark))
+                    binding.passwordStatus.setTextColor(getColor(android.R.color.holo_red_dark))
                 }
             }
-
-            override fun afterTextChanged(s: android.text.Editable?) {}
+            override fun afterTextChanged(s: Editable?) {}
         })
+    }
 
-        binding.createuserBtn.setOnClickListener {
+    private fun validateAndCreateUser() {
+        val firstName = binding.firstName.text.toString().trim()
+        val middleName = binding.middleName.text.toString().trim()
+        val lastName = binding.lastName.text.toString().trim()
+        val email = binding.email.text.toString().trim()
+        val phone = binding.phone.text.toString().trim()
+        val password = binding.password.text.toString().trim()
 
-            val firstName = binding.firstName.text.toString().trim()
-            val middleName = binding.middleName.text.toString().trim()
-            val lastName = binding.lastName.text.toString().trim()
-
-            // ✅ Full Name
-            val fullName = listOf(firstName, middleName, lastName)
-                .filter { it.isNotEmpty() }
-                .joinToString(" ")
-
-            val email = binding.email.text.toString().trim()
-            val phone = binding.phone.text.toString().trim()
-            val password = binding.password.text.toString().trim()
-
-            val phonePattern = Regex("^[6-9][0-9]{9}$")
-
-            // ✅ First Name Required
-            if (firstName.isEmpty()) {
-                binding.firstName.error = "Enter First Name"
-                return@setOnClickListener
-            }
-            // ✅ Last Name Required
-            if (lastName.isNotEmpty() &&
-                !lastName.matches(Regex("^[A-Za-z ]+$"))
-            ) {
-                binding.lastName.error = "Only alphabets allowed"
-                return@setOnClickListener
-            }
-
-            // ✅ Name Validation
-            if (!firstName.matches(Regex("^[A-Za-z ]+$"))) {
-                binding.firstName.error = "Only alphabets allowed"
-                return@setOnClickListener
-            }
-            if (middleName.isNotEmpty() &&
-                !middleName.matches(Regex("^[A-Za-z ]+$"))
-            ) {
-                binding.middleName.error = "Only alphabets allowed"
-                return@setOnClickListener
-            }
-
-            // ✅ Empty Check
-            if (email.isEmpty() || password.isEmpty() || phone.isEmpty()) {
-                Toast.makeText(this, "Fill all required fields", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // ✅ Email Validation
-            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                Toast.makeText(this, "Enter valid email", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // ✅ Phone Validation
-            if (!phone.matches(phonePattern)) {
-                Toast.makeText(
-                    this,
-                    "Enter valid 10-digit phone number",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return@setOnClickListener
-            }
-
-            // ✅ Strong Password Validation
-            val passwordPattern =
-                Regex("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#\$%^&+=!]).{7,}$")
-
-            if (!password.matches(passwordPattern)) {
-                Toast.makeText(
-                    this,
-                    "Strong password required",
-                    Toast.LENGTH_LONG
-                ).show()
-                return@setOnClickListener
-            }
-
-
-            // 🔥 CREATE DELIVERY BOY
-            auth.createUserWithEmailAndPassword(email, password)
-                .addOnSuccessListener {
-
-                    val userId = auth.currentUser!!.uid
-                    val db = FirebaseDatabase.getInstance().reference
-
-//                    // 👤 USER NODE (LOGIN PURPOSE)
-//                    val userMap = HashMap<String, Any>()
-//                    userMap["name"] = name
-//                    userMap["email"] = email
-//                    userMap["phone"] = phone
-//                    userMap["role"] = "deliveryBoy"
-//                    userMap["isAvailable"] = true
-//                    userMap["earnings"] = 0
-
-                    // 🚴 DELIVERY BOY NODE (REAL WORK DATA)
-                    val deliveryMap = HashMap<String, Any>()
-                    deliveryMap["id"] = userId
-                    deliveryMap["firstName"] = firstName
-                    deliveryMap["middleName"] = middleName
-                    deliveryMap["lastName"] = lastName
-                    deliveryMap["name"] = fullName
-
-                    deliveryMap["email"] = email
-                    deliveryMap["phone"] = phone
-                    deliveryMap["role"] = "deliveryBoy"
-                    deliveryMap["assignedOrders"] = 0
-                    deliveryMap["deliveredOrders"] = 0
-                    deliveryMap["activeDrops"] = 0
-                    deliveryMap["codEnabled"] = true
-                    deliveryMap["isAvailable"] = true
-
-                    // 🔥 SAVE TO FIREBASE
-
-                    db.child("DeliveryBoys").child(userId).setValue(deliveryMap)
-                        .addOnSuccessListener {
-                            Toast.makeText(this, "Delivery Boy Created", Toast.LENGTH_SHORT).show()
-                            finish()
-                        }
-                        .addOnFailureListener {
-                            Toast.makeText(this, "Failed: ${it.message}", Toast.LENGTH_SHORT).show()
-                        }
-                }
-                .addOnFailureListener {
-                    Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
-                }
-
-
-
-
+        if (firstName.isEmpty()) {
+            binding.firstName.error = "Required"
+            return
         }
+        if (lastName.isEmpty()) {
+            binding.lastName.error = "Required"
+            return
+        }
+        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            binding.email.error = "Valid email required"
+            return
+        }
+        if (phone.isEmpty() || !phone.matches(Regex("^[6-9][0-9]{9}$"))) {
+            binding.phone.error = "10-digit number required"
+            return
+        }
+        if (password.length < 7) {
+            Toast.makeText(this, "Password must be at least 7 characters", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        createDeliveryBoyAccount(firstName, middleName, lastName, email, phone, password)
+    }
+
+    private fun createDeliveryBoyAccount(fName: String, mName: String, lName: String, email: String, phone: String, pass: String) {
+        val options = FirebaseApp.getInstance().options
+        val secondaryApp = try {
+            FirebaseApp.initializeApp(this, options, "SecondaryApp")
+        } catch (e: Exception) {
+            FirebaseApp.getInstance("SecondaryApp")
+        }
+
+        val secondaryAuth = FirebaseAuth.getInstance(secondaryApp)
+
+        secondaryAuth.createUserWithEmailAndPassword(email, pass)
+            .addOnSuccessListener { result ->
+                val userId = result.user?.uid ?: return@addOnSuccessListener
+                val fullName = listOf(fName, mName, lName).filter { it.isNotEmpty() }.joinToString(" ")
+                
+                val deliveryBoyData = hashMapOf(
+                    "id" to userId,
+                    "firstName" to fName,
+                    "middleName" to mName,
+                    "lastName" to lName,
+                    "name" to fullName,
+                    "email" to email,
+                    "phone" to phone,
+                    "role" to "deliveryBoy",
+                    "isAvailable" to true,
+                    "assignedOrders" to 0,
+                    "deliveredOrders" to 0
+                )
+
+                // Use secondaryApp to write data so it uses the new user's auth token
+                val databaseUrl = options.databaseUrl ?: ""
+                val database = if (databaseUrl.isNotEmpty()) {
+                    FirebaseDatabase.getInstance(secondaryApp, databaseUrl).reference
+                } else {
+                    FirebaseDatabase.getInstance(secondaryApp).reference
+                }
+
+                database.child("DeliveryBoys").child(userId)
+                    .setValue(deliveryBoyData)
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "Delivery Boy Added Successfully", Toast.LENGTH_SHORT).show()
+                        secondaryAuth.signOut()
+                        finish()
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e("CreateUser", "Database Error: ${e.message}")
+                        Toast.makeText(this, "Database Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                        // Optionally delete the auth user if DB write fails
+                        result.user?.delete()
+                    }
+            }
+            .addOnFailureListener { e ->
+                Log.e("CreateUser", "Auth Error: ${e.message}")
+                Toast.makeText(this, "Auth Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 }

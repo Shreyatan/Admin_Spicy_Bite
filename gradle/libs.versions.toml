@@ -17,6 +17,8 @@ firebaseDatabase = "22.0.1"
 playServicesAuth = "21.5.1"
 firebaseStorage = "22.0.1"
 recyclerview = "1.4.0"
+credentialsVersion = "1.6.0"
+credentialsPlayServicesAuthVersion = "1.6.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -35,6 +37,8 @@ firebase-database = { group = "com.google.firebase", name = "firebase-database",
 play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 firebase-storage = { group = "com.google.firebase", name = "firebase-storage", version.ref = "firebaseStorage" }
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
+androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentialsVersion" }
+androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentialsPlayServicesAuthVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

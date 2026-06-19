@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">AdminSpicyBite</string>
+    <!-- Replace the value below with your Web Client ID from Firebase Console -> Authentication -> Sign-in method -> Google -> Web SDK configuration -->
+    <string name="default_web_client_id">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
 </resources>

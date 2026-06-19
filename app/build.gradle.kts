@@ -45,6 +45,8 @@ dependencies {
     implementation(libs.play.services.auth)
     implementation(libs.firebase.storage)
     implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

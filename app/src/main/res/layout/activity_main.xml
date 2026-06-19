@@ -46,7 +46,7 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-android:layout_marginTop="12dp"
+            android:layout_marginTop="12dp"
             android:background="#f4f4f4">
 
             <androidx.constraintlayout.widget.Guideline
@@ -76,34 +76,34 @@ android:layout_marginTop="12dp"
                 android:layout_height="wrap_content"
                 android:src="@drawable/attantion"
                 app:layout_constraintEnd_toEndOf="@+id/pendingordertextView"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/guideline2" />
+                app:layout_constraintStart_toStartOf="@+id/pendingordertextView"
+                tools:layout_editor_absoluteY="12dp" />
 
             <TextView
                 android:id="@+id/pendingordertextView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="40dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/yeonsung_regular"
-                android:text="Pending Order"
+                android:text="Pending\nOrder"
                 android:textColor="@color/texColor"
-                android:textSize="20sp"
-                app:layout_constraintStart_toStartOf="@+id/guideline4"
-                app:layout_constraintTop_toBottomOf="@id/imageView3" />
+                android:textSize="14sp"
+                app:layout_constraintEnd_toStartOf="@+id/textView6"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/imageView3" />
 
             <TextView
                 android:id="@+id/pendingOrders"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:fontFamily="@font/lato_bold"
                 android:text="30"
                 android:textColor="@color/black"
                 android:textSize="20sp"
                 app:layout_constraintEnd_toEndOf="@+id/pendingordertextView"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/pendingordertextView" />
+                app:layout_constraintStart_toStartOf="@+id/pendingordertextView"
+                app:layout_constraintTop_toBottomOf="@+id/pendingordertextView" />
 
             <!--                app:layout_constraintTop_toTopOf="@id/guideline2" />-->
 
@@ -114,22 +114,21 @@ android:layout_marginTop="12dp"
                 android:src="@drawable/right"
                 app:layout_constraintEnd_toEndOf="@+id/textView6"
                 app:layout_constraintStart_toStartOf="@+id/textView6"
-                app:layout_constraintTop_toTopOf="@+id/guideline2" />
+                tools:layout_editor_absoluteY="12dp" />
 
             <TextView
                 android:id="@+id/textView6"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginStart="40dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/yeonsung_regular"
                 android:text="Completed\nOrder"
                 android:textAlignment="center"
                 android:textColor="@color/texColor"
                 android:textSize="14sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.487"
-                app:layout_constraintStart_toStartOf="@+id/guideline4"
+                app:layout_constraintEnd_toStartOf="@+id/textView8"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toEndOf="@+id/pendingordertextView"
                 app:layout_constraintTop_toBottomOf="@+id/imageView2" />
 
             <TextView
@@ -153,21 +152,20 @@ android:layout_marginTop="12dp"
                 android:src="@drawable/dollar"
                 app:layout_constraintEnd_toEndOf="@+id/textView8"
                 app:layout_constraintStart_toStartOf="@+id/textView8"
-                app:layout_constraintTop_toTopOf="@+id/guideline2" />
+                tools:layout_editor_absoluteY="12dp" />
 
             <TextView
                 android:id="@+id/textView8"
-                android:textAlignment="center"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginStart="40dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/yeonsung_regular"
                 android:text="Whole Time\nEarning"
+                android:textAlignment="center"
                 android:textColor="@color/texColor"
                 android:textSize="14sp"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.669"
+                app:layout_constraintHorizontal_bias="0.5"
                 app:layout_constraintStart_toEndOf="@+id/textView6"
                 app:layout_constraintTop_toBottomOf="@+id/imageView4" />
 
@@ -175,7 +173,6 @@ android:layout_marginTop="12dp"
                 android:id="@+id/wholeTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:fontFamily="@font/yeonsung_regular"
                 android:text="30$"
                 android:textColor="#4CAF50"
